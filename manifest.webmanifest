@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "গানের খাতা | Ganer Khata Pro",
+  "short_name": "Ganer Khata",
+  "description": "Offline-first songbook, chord editor, cloud sync and live stage teleprompter.",
+  "lang": "bn",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090B0E",
+  "theme_color": "#090B0E",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

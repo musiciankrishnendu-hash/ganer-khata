@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validMeta() {
+      return request.resource.data.keys().hasOnly([
+          'proCategories', 'setlists', 'activeSetlistId', 'prefs', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll(['proCategories', 'setlists', 'activeSetlistId', 'prefs', 'updatedAt'])
+        && request.resource.data.proCategories is list
+        && request.resource.data.proCategories.size() <= 100
+        && request.resource.data.setlists is list
+        && request.resource.data.setlists.size() <= 100
+        && request.resource.data.activeSetlistId is string
+        && request.resource.data.activeSetlistId.size() <= 200
+        && request.resource.data.prefs is map
+        && request.resource.data.prefs.keys().hasOnly([
+          'theme', 'fontSize', 'baseScrollSpeed', 'prerollEnabled',
+          'isTwoColumn', 'stageEditLock', 'pedalMode'
+        ])
+        && (!('theme' in request.resource.data.prefs) || request.resource.data.prefs.theme in ['dark', 'oled', 'light'])
+        && (!('fontSize' in request.resource.data.prefs) || (request.resource.data.prefs.fontSize is number && request.resource.data.prefs.fontSize >= 16 && request.resource.data.prefs.fontSize <= 34))
+        && (!('baseScrollSpeed' in request.resource.data.prefs) || (request.resource.data.prefs.baseScrollSpeed is number && request.resource.data.prefs.baseScrollSpeed >= 0.2 && request.resource.data.prefs.baseScrollSpeed <= 5))
+        && (!('prerollEnabled' in request.resource.data.prefs) || request.resource.data.prefs.prerollEnabled is bool)
+        && (!('isTwoColumn' in request.resource.data.prefs) || request.resource.data.prefs.isTwoColumn is bool)
+        && (!('stageEditLock' in request.resource.data.prefs) || request.resource.data.prefs.stageEditLock is bool)
+        && (!('pedalMode' in request.resource.data.prefs) || request.resource.data.prefs.pedalMode in ['page', 'song'])
+        && request.resource.data.updatedAt is number;
+    }
+
+    function validSong(songId) {
+      return request.resource.data.keys().hasOnly([
+          'id', 'title', 'artist', 'category', 'key', 'capo', 'bpm',
+          'strum', 'notes', 'favorite', 'content', 'updatedAt', 'deleted',
+          'copiedFromId', 'copiedAt', 'scrollSpeed', 'stageTranspose'
+        ])
+        && request.resource.data.keys().hasAll(['id', 'updatedAt'])
+        && request.resource.data.id == songId
+        && request.resource.data.updatedAt is number
+        && (!('deleted' in request.resource.data) || request.resource.data.deleted is bool)
+        && (!('favorite' in request.resource.data) || request.resource.data.favorite is bool)
+        && (!('bpm' in request.resource.data) || (request.resource.data.bpm is number && request.resource.data.bpm >= 30 && request.resource.data.bpm <= 240))
+        && (!('capo' in request.resource.data) || (request.resource.data.capo is number && request.resource.data.capo >= 0 && request.resource.data.capo <= 12))
+        && (!('stageTranspose' in request.resource.data) || (request.resource.data.stageTranspose is number && request.resource.data.stageTranspose >= -6 && request.resource.data.stageTranspose <= 6))
+        && (!('scrollSpeed' in request.resource.data) || (request.resource.data.scrollSpeed is number && request.resource.data.scrollSpeed >= 0.2 && request.resource.data.scrollSpeed <= 5))
+        && (!('key' in request.resource.data) || (request.resource.data.key is string && request.resource.data.key.size() <= 20))
+        && (!('strum' in request.resource.data) || (request.resource.data.strum is string && request.resource.data.strum.size() <= 500))
+        && (!('copiedFromId' in request.resource.data) || (request.resource.data.copiedFromId is string && request.resource.data.copiedFromId.size() <= 200))
+        && (!('copiedAt' in request.resource.data) || request.resource.data.copiedAt is number)
+        && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 500))
+        && (!('artist' in request.resource.data) || (request.resource.data.artist is string && request.resource.data.artist.size() <= 500))
+        && (!('category' in request.resource.data) || (request.resource.data.category is string && request.resource.data.category.size() <= 200))
+        && (!('content' in request.resource.data) || (request.resource.data.content is string && request.resource.data.content.size() <= 180000))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 20000));
+    }
+
+    function validEnvelope() {
+      return request.resource.data.keys().hasOnly(['envelope', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['envelope', 'updatedAt'])
+        && request.resource.data.updatedAt is number
+        && request.resource.data.envelope is map
+        && request.resource.data.envelope.keys().hasOnly(['format', 'version', 'engine', 'passSlot', 'recSlot', 'payload'])
+        && request.resource.data.envelope.format == 'GanerKhataEnvelope'
+        && request.resource.data.envelope.version == 3
+        && request.resource.data.envelope.engine in ['webcrypto', 'purejs']
+        && request.resource.data.envelope.passSlot is map
+        && request.resource.data.envelope.recSlot is map
+        && request.resource.data.envelope.payload is map
+        && request.resource.data.envelope.payload.keys().hasOnly(['iv', 'ct'])
+        && request.resource.data.envelope.payload.iv is string
+        && request.resource.data.envelope.payload.ct is string
+        && request.resource.data.envelope.payload.ct.size() <= 850000
+        && request.resource.data.envelope.passSlot.keys().hasOnly(['salt', 'iv', 'ct'])
+        && request.resource.data.envelope.recSlot.keys().hasOnly(['salt', 'iv', 'ct'])
+        && request.resource.data.envelope.passSlot.salt is string
+        && request.resource.data.envelope.passSlot.iv is string
+        && request.resource.data.envelope.passSlot.ct is string
+        && request.resource.data.envelope.recSlot.salt is string
+        && request.resource.data.envelope.recSlot.iv is string
+        && request.resource.data.envelope.recSlot.ct is string;
+    }
+
+    match /users/{userId}/meta/{docId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && docId == 'appState' && validMeta();
+      allow delete: if isOwner(userId) && docId == 'appState';
+    }
+
+    match /users/{userId}/proSongs/{songId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validSong(songId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/private/vaultEnvelope {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validEnvelope();
+      allow delete: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

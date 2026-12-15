@@ -1,0 +1,30 @@
+GANER KHATA v2.0.7 PRO - LIVE STAGE WORKFLOW UPGRADE
+
+Keep all seven files together at the hosting site root:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
+- firestore.rules
+- DEPLOYMENT.txt
+
+PATCH NOTES
+- Capo changes on Pro Stage now save to the active song's capo field and persist through the existing local/cloud vault pipeline.
+- Added lyrics double-tap to start/pause autoscroll (touch) and double-click support (desktop).
+- Added horizontal swipe navigation: swipe left for next song and right for previous song. Vertical scrolling remains available.
+- Added an optional subtle Eye Guide band, toggled from the Tune ribbon.
+- Added a two-second triangle-wave reference pitch button beside the song key badge. It follows the current stage transpose.
+- Added quick Tuner and Tempo buttons to the Tune ribbon; they open the existing tuner and metronome panels.
+- Retained the v2.0.6 mobile layout and full-screen stage changes, existing Firebase configuration, Firestore rules, IndexedDB schema, encrypted vault format, and existing Google sign-in flow.
+- Service worker cache updated to ganer-khata-v2.0.7-shell.
+
+DEPLOYMENT
+1. Back up your encrypted .gkvault file before updating.
+2. Upload all seven files to the same hosting root, replacing the previous deployment.
+3. Keep the same Firebase project and Firestore rules. No Firestore schema migration is intended.
+4. Open the app online once, refresh, and confirm the new shell loads. Do not clear browser site data or IndexedDB.
+5. Test capo persistence, double-tap scroll, swipe navigation, Eye Guide, reference pitch, tuner and metronome before a live performance.
+
+TESTING STATUS
+Static source checks and package integrity checks are run for this build. Physical Android interaction, audio output on the user's device, live Firebase sync, and OAuth are not certified by static checks and must be tested on the target device before relying on the release for a performance.
